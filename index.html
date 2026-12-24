@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dek-ติดค่าย</title>
+<meta name="claude:search" content="เว็บเตรียมสอบ สอวน. คอมพิวเตอร์ ค่าย 1 กับมาสคอตน้องกัสโตะ ฝึกโจทย์ปรนัย ทวนข้อผิด จับเวลา Pomodoro และถาม AI ดีไซน์พาสเทล มีโหมดมืด">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f0ff;--card:#fff;--ink:#37305a;--mute:#756e99;--line:#e4defa;--pri:#6e58c9;--peach:#ffdcca;--mint:#cdf1df;--pink:#ffd6e6;--on:#37305a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d1930;--card:#292443;--ink:#efecff;--mute:#b2abd6;--line:#413a66;--pri:#a993ff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1d1930;--card:#292443;--ink:#efecff;--mute:#b2abd6;--line:#413a66;--pri:#a993ff;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 Mitr,sans-serif}
+header,main{max-width:720px;margin:auto;padding:12px 16px}header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+h1,h2{font-weight:500;margin:0 0 8px;font-size:1.2rem}
+nav{display:flex;gap:6px;flex-wrap:wrap}#menu{display:none}
+@media(max-width:600px){#menu{display:block}nav{display:none;width:100%;flex-direction:column}nav.open{display:flex}}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;max-width:100%}
+button{cursor:pointer}button.pri,nav .sel{background:var(--pri);border-color:var(--pri);color:var(--bg)}
+.card{background:var(--card);border-radius:24px;padding:18px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.hero{background:var(--peach);color:var(--on);display:flex;gap:14px;align-items:center}.hero b{font-size:2.6rem;font-weight:500;line-height:1.1}.face{font-size:4rem}
+.bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri)}
+.opt{display:block;width:100%;text-align:left;margin-top:8px;white-space:pre-wrap}.ok{background:var(--mint);color:var(--on)}.no{background:var(--pink);color:var(--on)}.pick{border:2px solid var(--pri)}
+pre{white-space:pre-wrap;font-family:inherit;margin:0 0 8px}small{color:var(--mute)}
+#fab{position:fixed;right:14px;bottom:14px;margin-bottom:env(safe-area-inset-bottom,0px)}
+#chat{display:none;position:fixed;inset:auto 10px 70px auto;width:min(380px,calc(100% - 20px));max-height:65%;overflow:auto;border:2px solid var(--pri)}
+</style>
+</head>
+<body>
+<header><h1>🐺 Dek-ติดค่าย</h1><div class="row" style="margin:0"><button id="theme" aria-label="สลับโหมดมืด">🌓</button><button id="menu" aria-label="เมนู">☰</button></div><nav></nav></header>
+<main></main>
+<button id="fab" class="pri">🐺 ถามกัสโตะ</button>
+<section id="chat" class="card"><div id="log"><pre>สวัสดีงับ ติดตรงไหนถามได้เลย โฮ่ง!</pre></div><div class="row"><input id="msg" placeholder="พิมพ์คำถาม" style="flex:1;min-width:0"><button id="send" class="pri">ส่ง</button></div><div class="row"><button data-q="ขอแค่คำใบ้">คำใบ้</button><button data-q="ขอโจทย์ 1 ข้อ">ขอโจทย์</button><button data-q="อธิบายง่ายกว่านี้">ง่ายกว่านี้</button></div></section>
+<script>
+const $=s=>document.querySelector(s),main=$('main');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv')};
+const SUB=['คณิตศาสตร์','ตรรกศาสตร์','อัลกอริทึม','เขียนโปรแกรม C/C++','พื้นฐานคอมพิวเตอร์'];
+const BANK=[
+[0,'1+2+3+…+20 เท่ากับเท่าไร',['190','200','210','220'],2,'ใช้สูตร n(n+1)/2 = 20×21/2 = 210'],
+[1,'“ถ้าฝนตก แล้วถนนเปียก” สมมูลกับข้อใด',['ถ้าถนนเปียก แล้วฝนตก','ถ้าถนนไม่เปียก แล้วฝนไม่ตก','ถ้าฝนไม่ตก แล้วถนนไม่เปียก','ฝนตกและถนนไม่เปียก'],1,'ประพจน์แย้งสลับที่ (contrapositive) สมมูลกับประพจน์เดิม'],
+[2,'Binary search ในข้อมูลเรียงแล้ว 1,000 ตัว เทียบค่ากลางมากที่สุดกี่ครั้ง',['9','10','100','500'],1,'2^9=512 < 1000 ≤ 1023=2^10−1 จึงไม่เกิน 10 ครั้ง'],
+[3,'int x=17; printf("%d",x/5+x%5); แสดงผลใด',['3','4','5','5.4'],2,'17/5 = 3 (ปัดทิ้ง) และ 17%5 = 2 รวมเป็น 5'],
+[4,'เลขฐานสอง 101101 เท่ากับเลขฐานสิบใด',['43','45','47','53'],1,'32+8+4+1 = 45']
+].map(a=>({s:a[0],q:a[1],c:a[2],a:a[3],e:a[4]}));
+let S={xp:0,exam:'',goal:10,days:{},wrong:[],stat:{},ai:{}},page='home',quiz=null,sample=null,ref=null,saving=Promise.resolve(),note='กำลังโหลดข้อมูล…',end=0,busy=false,hist=[];
+const save=()=>{if(!ref)return;saving=saving.then(()=>ref.set(JSON.parse(JSON.stringify(S)))).catch(()=>{note='บันทึกไม่สำเร็จ ลองรีเฟรชหน้าเว็บงับ';render()})};
+const today=()=>S.days[day()]||0;
+const streak=()=>{let n=0,i=S.days[day()]?0:-1;while(S.days[day(i)]){n++;i--}return n};
+const left=()=>50-(S.ai[day()]||0);
+async function ask(input,json,opts){
+ if(!sample)throw Error('หน้านี้ยังใช้ AI ไม่ได้งับ');
+ if(left()<1)throw Error('โควตา AI วันนี้หมดแล้วงับ');
+ S.ai={[day()]:(S.ai[day()]||0)+1};save();
+ return json?sample.json(input,opts):sample(input,opts)}
+function record(q,ok){
+ const d=day(),t=S.stat[q.s]||[0,0];S.stat[q.s]=[t[0]+(ok?1:0),t[1]+1];
+ S.days[d]=today()+1;if(today()==S.goal)S.xp+=30;
+ const w=S.wrong.find(x=>x.q==q.q);
+ if(ok){S.xp+=10;if(w&&w.due<=d){S.xp+=15;w.box++;w.box>2?S.wrong.splice(S.wrong.indexOf(w),1):w.due=day([1,3,7][w.box])}}
+ else if(w){w.box=0;w.due=day(1)}else{S.wrong.push({...q,box:0,due:day(1)});S.wrong=S.wrong.slice(-100)}
+}
+const VIEWS={
+home(){const d=S.exam?Math.ceil((new Date(S.exam+'T00:00')-new Date(day()+'T00:00'))/864e5):null;
+ return `<div class="card hero"><span class="face">🐺</span><div>${d===null?'ใส่วันสอบให้กัสโตะหน่อยงับ':d<0?'ผ่านวันสอบแล้ว ตั้งวันใหม่ได้เลยงับ':`อีก <b>${d}</b> วันถึงวันสอบ โฮ่ง!`}<br><input type="date" id="exam" value="${esc(S.exam)}" aria-label="วันสอบ"></div></div>
+ <div class="card"><h2>เลเวล ${1+Math.floor(S.xp/100)}${S.xp>=500?' 👑':S.xp>=200?' 🎀':''}</h2>${S.xp} XP, สตรีค ${streak()} วัน 🔥<div class="bar"><i style="width:${S.xp%100}%"></i></div>
+ <div class="row">เป้าวันนี้ ${today()}/<select id="goal" aria-label="เป้าหมาย">${[5,10,20,30].map(n=>`<option ${n==S.goal?'selected':''}>${n}</option>`).join('')}</select> ข้อ</div><div class="bar"><i style="width:${Math.min(100,today()/S.goal*100)}%"></i></div>
+ <div class="row">${[-6,-5,-4,-3,-2,-1,0].map(i=>`<span title="${day(i)}">${(S.days[day(i)]||0)>0?'🐾':'▫️'}</span>`).join('')}<small>7 วันล่าสุด</small></div></div>
+ <div class="card"><h2>เลือกวิชาฝึกเลยงับ</h2><div class="row">${SUB.map((n,i)=>`<button data-sub="${i}">${n}</button>`).join('')}</div></div>`},
+quiz(){if(!quiz)return `<div class="card"><h2>ฝึกโจทย์</h2><div class="row"><select id="sub" aria-label="วิชา">${SUB.map((n,i)=>`<option value="${i}">${n}</option>`).join('')}</select><select id="lv" aria-label="ระดับ"><option>ง่าย</option><option selected>ค่าย 1</option><option>ค่าย 2</option></select><select id="num" aria-label="จำนวนข้อ"><option>3</option><option selected>5</option><option>10</option></select><select id="mode" aria-label="โหมด"><option value="">ฝึก (เฉลยทันที)</option><option value="1">จำลองสอบ (จับเวลา)</option></select></div>
+ <div class="row"><button class="pri" data-do="gen" ${busy?'disabled':''}>${busy?'กัสโตะกำลังแต่งโจทย์…':'ให้ AI ออกโจทย์'}</button><button data-do="bank">โจทย์ตัวอย่าง 5 ข้อ</button></div><small>โควตา AI เหลือ ${left()}/50 ครั้งวันนี้</small></div>`;
+ const {list,i,exam,ans,done}=quiz;
+ if(done)return `<div class="card"><h2>ได้ ${list.filter((q,k)=>ans[k]===q.a).length}/${list.length} ข้อ โฮ่ง!</h2>${exam?`<small>ใช้เวลา ${quiz.secs} วินาที</small>`:''}</div>`+list.map((q,k)=>`<div class="card"><pre>${ans[k]===q.a?'✅':'❌'} ${esc(q.q)}</pre>เฉลย: ${esc(q.c[q.a])}<pre>${esc(q.e)}</pre></div>`).join('')+'<button class="pri" data-do="new">ทำชุดใหม่</button>';
+ const q=list[i],p=ans[i],show=!exam&&p!=null;
+ return `<div class="card"><small>ข้อ ${i+1}/${list.length}, ${SUB[q.s]}</small><pre>${esc(q.q)}</pre>${q.c.map((c,k)=>`<button class="opt ${show?k==q.a?'ok':k==p?'no':'':k===p?'pick':''}" data-ans="${k}">${'กขคง'[k]}. ${esc(c)}</button>`).join('')}
+ ${show?`<pre style="margin-top:10px">${p==q.a?'เก่งมากงับ! ':'ไม่เป็นไรงับ '}${esc(q.e)}</pre><button data-do="why">ถามกัสโตะ</button>`:''}<div class="row"><button class="pri" data-do="next" ${p==null?'disabled':''}>${i+1<list.length?'ข้อต่อไป':'ดูผล'}</button></div></div>`},
+wrong(){const due=S.wrong.filter(w=>w.due<=day());return `<div class="card"><h2>สมุดข้อผิด</h2>มี ${S.wrong.length} ข้อ ถึงรอบทวน ${due.length} ข้อ<div class="row"><button class="pri" data-do="review" ${due.length?'':'disabled'}>ทวนเลย</button></div></div>`+S.wrong.map(w=>`<div class="card"><pre>${esc(w.q)}</pre><small>ทวนวันที่ ${esc(w.due)}</small></div>`).join('')},
+focus(){return `<div class="card"><h2>Pomodoro 25 นาที</h2><b id="clock" style="font-size:2.5rem">25:00</b><div class="row"><button class="pri" data-do="pomo">${end?'ยกเลิก':'เริ่มโฟกัส'}</button></div></div><div class="card"><h2>สถิติรายวิชา</h2>${SUB.map((n,i)=>{const[c,t]=S.stat[i]||[0,0];return `<div>${n} <small>${t?Math.round(c/t*100)+'% จาก '+t+' ข้อ':'ยังไม่ได้ฝึก'}</small><div class="bar"><i style="width:${t?c/t*100:0}%"></i></div></div>`}).join('')}</div>`}};
+function render(){
+ $('nav').innerHTML=[['home','หน้าแรก'],['quiz','ฝึกโจทย์'],['wrong','สมุดข้อผิด'],['focus','โฟกัสและสถิติ']].map(([k,n])=>`<button data-page="${k}" class="${k==page?'sel':''}">${n}</button>`).join('');
+ main.innerHTML=(note?`<p><small>${note}</small></p>`:'')+VIEWS[page]();tick()}
+function start(list,exam){quiz={list,exam,i:0,ans:[],t:Date.now()};page='quiz';render()}
+async function gen(){
+ const s=+$('#sub').value,n=+$('#num').value,exam=!!$('#mode').value,lv=$('#lv').value;busy=true;note='';render();
+ try{const r=await ask(`ออกโจทย์ปรนัยภาษาไทย ${n} ข้อ เตรียมสอบ สอวน. คอมพิวเตอร์ วิชา ${SUB[s]} ระดับ ${lv} ตรวจคำตอบให้ถูกต้อง ตอบเป็น JSON array เท่านั้น รูปแบบ [{"q":"โจทย์","c":["","","",""],"a":0,"e":"เฉลยละเอียด"}] โดย a คือดัชนีข้อถูก ใช้ข้อความธรรมดา ไม่ใช้ LaTeX`,true,{cache:false});
+  const list=r.filter(q=>q.q&&q.c?.length==4&&q.c[q.a]!=null).map(q=>({...q,s}));if(!list.length)throw Error('โจทย์ไม่ครบ ลองอีกครั้งงับ');busy=false;start(list,exam)}
+ catch(e){busy=false;note=esc(e.message||'AI ไม่ตอบ ลองใหม่งับ');render()}}
+async function chat(text){
+ if(!text||$('#send').disabled)return;$('#chat').style.display='block';$('#send').disabled=true;
+ const add=t=>{const p=document.createElement('pre');p.textContent=t;$('#log').append(p);return p};add('🧒 '+text);const out=add('🐺 …');
+ const msgs=[...hist.slice(-8),{role:'user',content:text}];
+ msgs[0]={role:'user',content:'คุณคือน้องกัสโตะ หมาป่าชิบะ ติวเตอร์ สอวน. คอมพิวเตอร์ พูดไทยน่ารัก ลงท้าย งับ หรือ โฮ่ง สอนทีละขั้น ชวนคิดก่อนเฉลย ใส่หัวข้อ [แนวคิด] เมื่ออธิบายวิธีคิด ใช้ข้อความธรรมดา\n\n'+msgs[0].content};
+ if(msgs[0].content&&hist.length>8)msgs.splice(1,msgs[1]?.role=='user'?1:0);
+ try{const r=await ask(msgs,false,{cache:false,onText:({text})=>out.textContent='🐺 '+text});out.textContent='🐺 '+r.text;hist.push({role:'user',content:text},{role:'assistant',content:r.text})}
+ catch(e){out.textContent='🐺 '+(e.message||'ตอบไม่ได้ตอนนี้งับ')}
+ $('#send').disabled=false}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id=='menu')return $('nav').classList.toggle('open');
+ if(b.id=='theme'){const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark';return}
+ if(b.id=='fab'){const c=$('#chat');c.style.display=c.style.display=='block'?'none':'block';return}
+ if(b.id=='send'){const m=$('#msg').value.trim();$('#msg').value='';return chat(m)}
+ if(d.q)return chat(d.q);
+ if(d.page){page=d.page;$('nav').classList.remove('open');return render()}
+ if(d.sub){page='quiz';quiz=null;render();$('#sub').value=d.sub;return}
+ if(d.ans){if(!quiz.exam&&quiz.ans[quiz.i]!=null)return;quiz.ans[quiz.i]=+d.ans;if(!quiz.exam){record(quiz.list[quiz.i],+d.ans==quiz.list[quiz.i].a);save()}return render()}
+ if(d.do=='gen')gen();
+ if(d.do=='bank')start(BANK,!!$('#mode').value);
+ if(d.do=='review')start(S.wrong.filter(w=>w.due<=day()),false);
+ if(d.do=='new'){quiz=null;render()}
+ if(d.do=='why'){const q=quiz.list[quiz.i];chat('ช่วยอธิบายข้อนี้: '+q.q+' ตัวเลือก: '+q.c.join(' / ')+' เฉลย: '+q.c[q.a])}
+ if(d.do=='next'){if(++quiz.i>=quiz.list.length){quiz.done=true;quiz.secs=Math.round((Date.now()-quiz.t)/1000);if(quiz.exam){quiz.list.forEach((q,k)=>record(q,quiz.ans[k]===q.a));S.xp+=20;save()}}render()}
+ if(d.do=='pomo'){end=end?0:Date.now()+15e5;render()}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='exam')S.exam=t.value;else if(t.id=='goal')S.goal=+t.value;else return;save();render()});
+$('#msg').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing)$('#send').click()});
+function tick(){if(end&&Date.now()>=end){end=0;S.xp+=20;save();note='ครบรอบ Pomodoro แล้ว +20 XP พักก่อนนะงับ';render();return}const c=$('#clock');if(c&&end){const s=Math.ceil((end-Date.now())/1000);c.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}}
+setInterval(tick,1000);render();
+(async()=>{const c=window.claude;try{
+ if(!c)throw 0;c.use('sample').then(x=>sample=x);
+ const db=await c.use('db'),user=await c.use('user');if(!db||!user)throw 0;
+ const doc=db.doc('data/users/'+await user.id()+'/state'),snap=await doc.get();
+ if(snap.exists)S={...S,...JSON.parse(JSON.stringify(snap.data()))};ref=doc;note=''}
+ catch{note='ตอนนี้บันทึกความคืบหน้าไม่ได้ ข้อมูลจะหายเมื่อปิดหน้างับ'}
+ if(!quiz)render()})();
+</script>
+</body>
+</html>
